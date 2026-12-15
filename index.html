@@ -275,6 +275,37 @@ h1, h2, h3 { text-wrap: balance; font-weight: 800; }
 }
 .tl { display: block; white-space: nowrap; }
 .hero .tname .tl + .tl, .flash .tl + .tl { margin-top: .06em; }
+
+/* ---------- 演出追加 ---------- */
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+.confetti i { position: absolute; top: -14px; width: 7px; height: 13px; border-radius: 1px; opacity: 0; animation: conf var(--du) cubic-bezier(.3,.6,.5,1) var(--dl) 1 both; }
+@keyframes conf { 0% { opacity: 1; transform: translate3d(0,0,0) rotate(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--dx), var(--fall, 110vh), 0) rotate(var(--rot)); } }
+.hero .confetti { --fall: 680px; }
+.burst { position: absolute; left: 50%; top: 42%; width: 10px; height: 10px; margin: -5px 0 0 -5px; z-index: 0; pointer-events: none; }
+.burst::before, .burst::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(var(--tcrgb), .9); box-shadow: 0 0 30px rgba(var(--tcrgb), .8); animation: ring 1.1s ease-out both; }
+.burst::after { animation-delay: .25s; border-color: rgba(255,255,255,.7); }
+@keyframes ring { from { transform: scale(1); opacity: .95; } to { transform: scale(60); opacity: 0; } }
+.flashfull { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.95), rgba(var(--tcrgb), .6) 40%, rgba(0,0,0,0) 72%); animation: whiteout .7s ease-out both; }
+@keyframes whiteout { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+.count3 { font-family: var(--f-num); font-style: italic; font-weight: 600; font-size: 96px; line-height: 1; color: var(--gold-hi); text-shadow: 0 0 30px rgba(216,180,92,.8); animation: cpop .55s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes cpop { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.hero { animation: heroGlow 3.2s ease-in-out infinite alternate; }
+@keyframes heroGlow { from { box-shadow: 0 0 0 5px rgba(8,7,12,.9), 0 0 0 6px rgba(var(--tcrgb), .35), 0 30px 70px -26px rgba(var(--tcrgb), .6); } to { box-shadow: 0 0 0 5px rgba(8,7,12,.9), 0 0 0 6px rgba(var(--tcrgb), .8), 0 30px 90px -20px rgba(var(--tcrgb), 1); } }
+.hero .tname { background: linear-gradient(100deg, #fff 30%, rgba(var(--tcrgb),1) 50%, #fff 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: titleShine 4s ease-in-out infinite; text-shadow: none; filter: drop-shadow(0 0 18px rgba(var(--tcrgb), .7)); }
+@keyframes titleShine { 0%, 30% { background-position: 120% 0; } 100% { background-position: -60% 0; } }
+.ctacard { padding: 20px; border-radius: 8px; border: 1px solid rgba(var(--tcrgb), .6); background: linear-gradient(150deg, rgba(var(--tcrgb), .18), rgba(var(--tcrgb), .04)); display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.ctacard .cl { font-family: var(--f-display); font-weight: 800; font-size: 19px; line-height: 1.6; letter-spacing: .05em; }
+.ctacard .cs { font-size: 13px; color: var(--fg-dim); }
+.ctadock { position: sticky; bottom: 0; z-index: 8; margin-inline: -20px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(8,7,12,0), rgba(8,7,12,.96) 38%); }
+@media (min-width: 720px) { .ctadock { margin-inline: -36px; padding-inline: 36px; } }
+.ctadock .btn { min-height: 56px; animation: ctaPulse 2.4s ease-in-out infinite; }
+@keyframes ctaPulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(255,240,200,.55) inset, 0 14px 34px -12px rgba(216,180,92,.7); } 50% { box-shadow: 0 0 0 1px rgba(255,240,200,.8) inset, 0 14px 44px -6px rgba(255,220,120,1); } }
+.start .btn-gold#start-btn { animation: ctaPulse 2.6s ease-in-out infinite; }
+.opt.sel::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); box-shadow: 0 0 14px rgba(243,223,168,.9); }
+.qtext { text-shadow: 0 0 24px rgba(216,180,92,.18); }
+.opt { font-size: 15px; letter-spacing: .01em; }
+.opt .tx { text-wrap: wrap; line-break: strict; }
+.reveal .dots span { font-size: .8em; }
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -434,103 +465,103 @@ const HOST_DATA = {
   ],
   QUESTIONS: [
     {
-      theme: 'FIRST IMPRESSION', label: '初対面',
-      q: '初対面の人ばかりが集まる場所。あなたはどう動く？',
+      theme: 'FIRST SEAT', label: '初回の席',
+      q: '初回のお客様が席に着いた。まず何をする？',
       options: [
-        { t: '自分から話しかけて、場の中心になる', s: { K: 3, M: 1 } },
-        { t: '相手の話を聞きながら、じわじわ距離を縮める', s: { L: 3, M: 1 } },
-        { t: 'まず周囲を静かに観察して、自分の立ち位置を決める', s: { Y: 3, S: 1 } },
-        { t: '少し緊張するけど、きっかけがあれば積極的に話す', s: { M: 3, G: 1 } }
+        { t: '自分から話して場をつくる', s: { K: 3, M: 1 } },
+        { t: '話を聞いて距離を縮める', s: { L: 3, M: 1 } },
+        { t: '様子を見て、間合いを測る', s: { Y: 3, S: 1 } },
+        { t: '軽い一言で笑ってもらう', s: { M: 3, G: 1 } }
       ]
     },
     {
-      theme: 'ATTRACTION', label: '距離の詰め方',
-      q: '気になる人がいるとき、あなたのアプローチは？',
+      theme: 'APPEAL', label: '指名の取り方',
+      q: 'また指名してほしい。どう動く？',
       options: [
-        { t: '自分の魅力をアピールして、振り向かせる', s: { K: 3, Y: 1 } },
-        { t: '相手の好みや気持ちを理解して、喜ばせる', s: { L: 3, S: 1 } },
-        { t: '簡単には本音を見せず、ミステリアスに惹きつける', s: { Y: 3, K: 1 } },
-        { t: 'マメに連絡して、少しずつ信頼を積み上げる', s: { G: 3, L: 1 } }
+        { t: '魅力をはっきり見せる', s: { K: 3, Y: 1 } },
+        { t: '好みを探って喜ばせる', s: { L: 3, S: 1 } },
+        { t: '本音は隠して気になる存在に', s: { Y: 3, K: 1 } },
+        { t: 'マメに連絡して信頼を積む', s: { G: 3, L: 1 } }
       ]
     },
     {
-      theme: 'GOAL', label: '目標への姿勢',
-      q: '大きな目標を立てた。あなたはどう進める？',
+      theme: 'GOAL', label: '月の目標',
+      q: '今月の目標が決まった。どう進める？',
       options: [
-        { t: '誰よりも上に行くために、全力で競争する', s: { K: 3, G: 1 } },
-        { t: '毎日コツコツ努力して、確実に達成する', s: { G: 3, S: 1 } },
-        { t: '効率のいい方法を考えて、最短距離で達成する', s: { S: 3, Y: 2 } },
-        { t: '仲間と刺激し合いながら、一緒に達成する', s: { M: 3, L: 1 } }
+        { t: '誰よりも上を狙って競う', s: { K: 3, G: 1 } },
+        { t: '毎日コツコツ、積み上げる', s: { G: 3, S: 1 } },
+        { t: '最短で届く方法を考える', s: { S: 3, Y: 2 } },
+        { t: '仲間と刺激し合って進む', s: { M: 3, L: 1 } }
       ]
     },
     {
-      theme: 'ADVICE', label: '相談への向き合い方',
-      q: '友人から恋愛相談をされた。あなたは？',
+      theme: 'ADVICE', label: '悩みの相談',
+      q: 'お客様が悩みを打ち明けてきた。どうする？',
       options: [
-        { t: '「大丈夫！」と自信を持たせて、前向きにする', s: { M: 3, K: 1 } },
-        { t: '最後まで話を聞いて、気持ちに寄り添う', s: { L: 3 } },
-        { t: '状況を分析して、具体的な解決策を考える', s: { S: 3 } },
-        { t: '場をなごませて、相手を笑顔にする', s: { M: 3, L: 1 } }
+        { t: '「大丈夫！」と前向きにする', s: { M: 3, K: 1 } },
+        { t: '最後まで聞いて、寄り添う', s: { L: 3 } },
+        { t: '整理して解決策を出す', s: { S: 3 } },
+        { t: '笑える話で元気にする', s: { M: 3, L: 1 } }
       ]
     },
     {
       theme: 'WEAPON', label: '自分の武器',
-      q: '自分が一番得意だと思うことは？',
+      q: '自分の一番の武器は？',
       options: [
         { t: '人を惹きつける存在感', s: { Y: 3, K: 1 } },
-        { t: '相手の気持ちを察すること', s: { L: 3, S: 1 } },
-        { t: '人を楽しませること', s: { M: 3, K: 1 } },
-        { t: '継続して努力すること', s: { G: 3, S: 1 } }
+        { t: '気持ちを察する力', s: { L: 3, S: 1 } },
+        { t: '人を楽しませる力', s: { M: 3, K: 1 } },
+        { t: '続ける力', s: { G: 3, S: 1 } }
       ]
     },
     {
-      theme: 'SETBACK', label: '壁にぶつかったとき',
-      q: '思うような結果が出ない。そんなとき、どうする？',
+      theme: 'SETBACK', label: '壁にぶつかる',
+      q: '指名が取れない日が続いた。どうする？',
       options: [
-        { t: '悔しさをバネに、結果が出るまで挑戦し続ける', s: { K: 3, G: 1 } },
-        { t: '何が悪かったのかを、冷静に分析する', s: { S: 3, Y: 2 } },
-        { t: '経験者に相談して、改善点を素直に学ぶ', s: { G: 3, L: 1 } },
-        { t: '自分のスタイルは貫きつつ、少しずつ微調整する', s: { Y: 3, G: 1 } }
+        { t: '悔しさをバネに挑戦する', s: { K: 3, G: 1 } },
+        { t: '原因を冷静に分析する', s: { S: 3, Y: 2 } },
+        { t: '先輩に聞いて、素直に直す', s: { G: 3, L: 1 } },
+        { t: '自分流は守って微調整', s: { Y: 3, G: 1 } }
       ]
     },
     {
       theme: 'REPEAT', label: 'また会いたい理由',
-      q: 'お客様に「また会いたい」と思ってもらうために、一番大切なのは？',
+      q: '「また会いたい」と思わせる決め手は？',
       options: [
-        { t: '自分にしかない魅力と、特別感', s: { Y: 3, K: 1 } },
-        { t: '安心して何でも話せる、信頼関係', s: { L: 3 } },
-        { t: '一緒にいる時間の、楽しさ', s: { M: 3, K: 1 } },
-        { t: '約束を守り、マメに連絡すること', s: { G: 3, S: 1 } }
+        { t: '自分だけの魅力と特別感', s: { Y: 3, K: 1 } },
+        { t: '何でも話せる安心感', s: { L: 3 } },
+        { t: '一緒にいる時間の楽しさ', s: { M: 3, K: 1 } },
+        { t: '約束を守る、マメな連絡', s: { G: 3, S: 1 } }
       ]
     },
     {
-      theme: 'TEAM', label: 'チームでの役割',
-      q: 'チームで動くとき、あなたのポジションは？',
+      theme: 'TEAM', label: 'チームの役割',
+      q: 'チームでの、あなたの役割は？',
       options: [
-        { t: '周囲を引っ張る、リーダー', s: { K: 3, M: 1 } },
-        { t: '仲間を支える、サポート役', s: { L: 3, G: 1 } },
-        { t: '全体を見て最適な戦略を考える、参謀', s: { S: 3, Y: 1 } },
-        { t: '場を盛り上げて活気づける、ムードメーカー', s: { M: 3, G: 1 } }
+        { t: '引っ張るリーダー', s: { K: 3, M: 1 } },
+        { t: '支えるサポート役', s: { L: 3, G: 1 } },
+        { t: '全体を見る参謀', s: { S: 3, Y: 1 } },
+        { t: '場を温めるムードメーカー', s: { M: 3, G: 1 } }
       ]
     },
     {
       theme: 'SELF UPGRADE', label: '自己投資',
-      q: '自分の魅力を磨くためなら、何に力を入れる？',
+      q: 'お金と時間をかけるなら、何に使う？',
       options: [
-        { t: '見た目やファッション、雰囲気を徹底的に磨く', s: { Y: 3, K: 1 } },
-        { t: '会話力や心理の理解を磨く', s: { L: 2, M: 2 } },
-        { t: '営業の方法や数字の管理、戦略を学ぶ', s: { S: 3 } },
-        { t: '苦手なことにも挑戦して、経験を積む', s: { G: 3, M: 1 } }
+        { t: '見た目・ファッション', s: { Y: 3, K: 1 } },
+        { t: '会話力・心理の勉強', s: { L: 2, M: 2 } },
+        { t: '営業の方法・数字の管理', s: { S: 3 } },
+        { t: '苦手なことへの挑戦', s: { G: 3, M: 1 } }
       ]
     },
     {
       theme: 'FUTURE', label: '理想の未来',
-      q: 'ホストとして成功した未来。一番ワクワクするのは？',
+      q: 'ホストで成功したら、一番うれしいのは？',
       options: [
-        { t: '圧倒的な人気と存在感で、トップに立つこと', s: { K: 3, Y: 2 } },
-        { t: 'お客様から深く信頼され、長く愛されること', s: { L: 3 } },
-        { t: '自分の接客と戦略で、売上を伸ばすこと', s: { S: 3 } },
-        { t: '努力を重ねて、誰もが認める存在に成長すること', s: { G: 3, S: 1 } }
+        { t: '圧倒的な人気でトップへ', s: { K: 3, Y: 2 } },
+        { t: '信頼されて長く愛される', s: { L: 3 } },
+        { t: '戦略で、売上を伸ばす', s: { S: 3 } },
+        { t: '努力して認められる', s: { G: 3, S: 1 } }
       ]
     }
   ]
@@ -1006,6 +1037,21 @@ function Backdrop(props) {
   );
 }
 
+function Confetti(props) {
+  const pieces = useMemo(function () {
+    const pal = [props.color, '#ffffff', '#ffd966', props.color, '#ff5fb0'];
+    const out = [];
+    for (let k = 0; k < (props.n || 30); k++) {
+      out.push({ left: Math.round(Math.random() * 100), dl: (Math.random() * (props.spread || 0.9)).toFixed(2), du: (1.8 + Math.random() * 1.6).toFixed(2), dx: Math.round((Math.random() - 0.5) * 90),
+        rot: Math.round((Math.random() - 0.5) * 900), c: pal[k % pal.length] });
+    }
+    return out;
+  }, []);
+  return h('div', { className: 'confetti', 'aria-hidden': 'true' }, pieces.map(function (p, k) {
+    return h('i', { key: k, style: { left: p.left + '%', background: p.c, '--dl': p.dl + 's', '--du': p.du + 's', '--dx': p.dx + 'px', '--rot': p.rot + 'deg' } });
+  }));
+}
+
 function StartScreen(props) {
   const n = TYPES.length;
   return h('section', { className: 'screen start' },
@@ -1021,15 +1067,15 @@ function StartScreen(props) {
       h('span', { className: 'l3' }, 'ホスト'),
       h('span', { className: 'l3' }, '診断'),
       h('span', { className: 'l4', 'aria-hidden': 'true' })),
-    h('p', { className: 'sub' }, '10の質問で暴く、あなたのホスト適性。'),
-    h('p', { className: 'lead' }, '会話力、色気、負けず嫌い、気配り、行動力。あなたの中に眠る才能を診断します。'),
+    h('p', { className: 'sub' }, '10問で暴く、あなたのホスト適性。'),
+    h('p', { className: 'lead' }, '会話力・色気・負けず嫌い。眠っとる才能を診断。'),
     h('div', { className: 'meta' },
       h('div', null, h('b', null, '2'), h('span', null, '分で完了')),
       h('div', null, h('b', null, '10'), h('span', null, '問')),
       h('div', null, h('b', null, '6'), h('span', null, 'タイプ'))),
     h('div', { className: 'cta' },
       h('button', { className: 'btn btn-gold', id: 'start-btn', onClick: props.onStart }, '診断を開始する', h('span', { className: 'arr', 'aria-hidden': 'true' }, '→')),
-      h('p', { className: 'note' }, '所要時間は約2分。経験は不問、直感で選んでください。結果は回答に基づく適性の傾向です。'))
+      h('p', { className: 'note' }, '約2分。経験は不問。直感で選んでね。'))
   );
 }
 
@@ -1088,21 +1134,28 @@ function QuizScreen(props) {
 function RevealScreen(props) {
   const type = TYPES[props.main];
   const [step, setStep] = useState(0);
+  const [count, setCount] = useState(3);
   const doneRef = useRef(props.onDone);
   doneRef.current = props.onDone;
   useEffect(function () {
     const rm = reduceMotion();
-    const t1 = setTimeout(function () { setStep(1); }, rm ? 100 : 1700);
-    const t2 = setTimeout(function () { doneRef.current(); }, rm ? 500 : 3300);
-    return function () { clearTimeout(t1); clearTimeout(t2); };
+    const c1 = setTimeout(function () { setCount(2); if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) { /* ignore */ } } }, rm ? 0 : 700);
+    const c2 = setTimeout(function () { setCount(1); if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) { /* ignore */ } } }, rm ? 0 : 1400);
+    const t1 = setTimeout(function () { setStep(1); if (navigator.vibrate) { try { navigator.vibrate([20, 40, 30]); } catch (e) { /* ignore */ } } }, rm ? 100 : 2100);
+    const t2 = setTimeout(function () { doneRef.current(); }, rm ? 500 : 4100);
+    return function () { clearTimeout(c1); clearTimeout(c2); clearTimeout(t1); clearTimeout(t2); };
   }, []);
   const tintStyle = { '--tc': type.color, '--tcrgb': type.rgb };
   return h('section', { className: 'screen reveal' + (step === 1 ? ' shown' : ''), style: tintStyle, onClick: function () { doneRef.current(); }, role: 'button', tabIndex: 0, 'aria-label': 'タップして結果へ進む',
       onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doneRef.current(); } } },
     step === 1 ? h('div', { key: 'ch', className: 'rchar', 'aria-hidden': 'true' }, h(Character, { type: type })) : null,
+    step === 1 ? h('div', { key: 'bu', className: 'burst', 'aria-hidden': 'true' }) : null,
+    step === 1 ? h('div', { key: 'ff', className: 'flashfull', 'aria-hidden': 'true' }) : null,
+    step === 1 ? h(Confetti, { key: 'cf', color: type.color, n: 46, spread: 0.6 }) : null,
     step === 0
       ? h('div', { key: 'a', className: 'rmid' },
-          h('p', { className: 'lead2' }, 'あなたのホスト適性は', h('span', { className: 'dots' }, h('span', null, '…'), h('span', null, '…'), h('span', null, '…'))),
+          h('p', { className: 'lead2' }, 'あなたのホスト適性は', h('span', { className: 'dots' }, h('span', null, '・'), h('span', null, '・'), h('span', null, '・'))),
+          h('div', { key: 'n' + count, className: 'count3', 'aria-hidden': 'true' }, String(count)),
           h('div', { className: 'eq', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5].map(function (i) { return h('i', { key: i }); })),
           h('p', { className: 'eyebrow' }, 'Analyzing 10 / 10'))
       : h('div', { key: 'b', className: 'rtitle' },
@@ -1226,19 +1279,26 @@ function ResultScreen(props) {
   });
   const growItems = type.grow.concat([weakType.skill]);
   const mainHits = r.hits[r.main];
-  const recruitNode = isHttpUrl(RECRUIT_URL)
-    ? h('a', { className: 'btn btn-gold', id: 'recruit-btn', href: RECRUIT_URL.trim(), target: '_blank', rel: 'noopener noreferrer' }, 'ホストに向いているか試してみる', h('span', { className: 'arr', 'aria-hidden': 'true' }, '→'))
-    : h('button', { type: 'button', className: 'btn btn-gold', id: 'recruit-btn', onClick: props.onRecruit }, 'ホストに向いているか試してみる', h('span', { className: 'arr', 'aria-hidden': 'true' }, '→'));
+  const mkRecruit = function (id, label) {
+    return isHttpUrl(RECRUIT_URL)
+      ? h('a', { className: 'btn btn-gold', id: id, href: RECRUIT_URL.trim(), target: '_blank', rel: 'noopener noreferrer' }, label, h('span', { className: 'arr', 'aria-hidden': 'true' }, '→'))
+      : h('button', { type: 'button', className: 'btn btn-gold', id: id, onClick: props.onRecruit }, label, h('span', { className: 'arr', 'aria-hidden': 'true' }, '→'));
+  };
   return h('section', { className: 'screen result', style: tint },
     h('div', { className: 'hero rise', style: nx() },
       h('div', { className: 'ghost', 'aria-hidden': 'true' }, type.en),
       h('div', { className: 'hchar' }, h(Character, { type: type })),
+      h(Confetti, { color: type.color, n: 26, spread: 1.4 }),
       h('p', { className: 'pre' }, 'あなたのホスト適性は……'),
       h('div', { className: 'htext' },
         h('p', { className: 'tno' }, type.name),
         h('h1', { className: 'tname', style: { '--n': titleLines(type.key).n } }, titleLines(type.key).nodes),
         h('p', { className: 'catch' }, type.catch),
         h('p', { className: 'subtag' }, 'サブタイプ', h('b', null, sub.name)))),
+    h('div', { className: 'ctacard rise', style: nx() },
+      h('p', { className: 'cl' }, 'この才能、', h('br'), '本物のホストの世界で試してみない？'),
+      h('p', { className: 'cs' }, '経験不問。まずはLINEで気軽に相談できます。'),
+      mkRecruit('recruit-btn', 'LINEで体験入店を相談する')),
     sec(nx, 'Result', '診断結果',
       h('p', null, type.desc),
       h('p', null, 'あなたの回答のうち ', h('span', { className: 'em' }, mainHits + '問'), ' で「' + type.short + '」らしい選択をしていました。サブの「' + sub.short + '」の要素も強く出ています。')),
@@ -1268,10 +1328,10 @@ function ResultScreen(props) {
         h('p', null, sub.catch),
         h('p', null, sub.asSub))),
     h('div', { className: 'actions rise', style: nx() },
-      recruitNode,
       h('button', { type: 'button', className: 'btn btn-neon', id: 'share-btn', onClick: props.onShare }, '結果をシェアする'),
       h('button', { type: 'button', className: 'btn btn-ghost', id: 'retry-btn', onClick: props.onRestart }, 'もう一度診断する')),
-    h('p', { className: 'disc' }, 'この診断は、10問の回答に基づく適性の傾向を楽しむためのものです。性格や能力を断定するものではありません。')
+    h('p', { className: 'disc' }, 'この診断は、10問の回答に基づく適性の傾向を楽しむためのものです。性格や能力を断定するものではありません。'),
+    h('div', { className: 'ctadock' }, mkRecruit('recruit-dock', 'LINEで体験入店に応募する'))
   );
 }
 
