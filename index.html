@@ -475,7 +475,27 @@ const HOST_DATA = {
       ]
     },
     {
-      theme: 'ADVICE', label: '悩みの相談',
+theme: 'APPEAL', label: '指名の取り方',
+      q: 'また指名してほしい。どう動く？',
+      options: [
+        { t: '魅力をはっきり見せる', s: { K: 3, Y: 1 } },
+        { t: '好みを探って喜ばせる', s: { L: 3, S: 1 } },
+        { t: '本音は隠して気になる存在に', s: { Y: 3, K: 1 } },
+        { t: 'マメに連絡して信頼を積む', s: { G: 3, L: 1 } }
+      ]
+    },
+    {
+theme: 'GOAL', label: '月の目標',
+      q: '今月の目標が決まった。どう進める？',
+      options: [
+        { t: '誰よりも上を狙って競う', s: { K: 3, G: 1 } },
+        { t: '毎日コツコツ、積み上げる', s: { G: 3, S: 1 } },
+        { t: '最短で届く方法を考える', s: { S: 3, Y: 2 } },
+        { t: '仲間と刺激し合って進む', s: { M: 3, L: 1 } }
+      ]
+    },
+    {
+theme: 'ADVICE', label: '悩みの相談',
       q: 'お客様が悩みを打ち明けてきた。どうする？',
       options: [
         { t: '「大丈夫！」と前向きにする', s: { M: 3, K: 1 } },
@@ -485,7 +505,7 @@ const HOST_DATA = {
       ]
     },
     {
-      theme: 'SETBACK', label: '壁にぶつかる',
+theme: 'SETBACK', label: '壁にぶつかる',
       q: '指名が取れない日が続いた。どうする？',
       options: [
         { t: '悔しさをバネに挑戦する', s: { K: 3, G: 1 } },
@@ -495,7 +515,7 @@ const HOST_DATA = {
       ]
     },
     {
-      theme: 'REPEAT', label: 'また会いたい理由',
+theme: 'REPEAT', label: 'また会いたい理由',
       q: '「また会いたい」と思わせる決め手は？',
       options: [
         { t: '自分だけの魅力と特別感', s: { Y: 3, K: 1 } },
@@ -505,7 +525,17 @@ const HOST_DATA = {
       ]
     },
     {
-      theme: 'FUTURE', label: '理想の未来',
+theme: 'TEAM', label: 'チームの役割',
+      q: 'チームでの、あなたの役割は？',
+      options: [
+        { t: '引っ張るリーダー', s: { K: 3, M: 1 } },
+        { t: '支えるサポート役', s: { L: 3, G: 1 } },
+        { t: '全体を見る参謀', s: { S: 3, Y: 1 } },
+        { t: '場を温めるムードメーカー', s: { M: 3, G: 1 } }
+      ]
+    },
+    {
+theme: 'FUTURE', label: '理想の未来',
       q: 'ホストで成功したら、一番うれしいのは？',
       options: [
         { t: '圧倒的な人気でトップへ', s: { K: 3, Y: 2 } },
@@ -1017,15 +1047,15 @@ function StartScreen(props) {
       h('span', { className: 'l3' }, 'ホスト'),
       h('span', { className: 'l3' }, '診断'),
       h('span', { className: 'l4', 'aria-hidden': 'true' })),
-    h('p', { className: 'sub' }, '5問で暴く、あなたのホスト適性。'),
+    h('p', { className: 'sub' }, '8問で暴く、あなたのホスト適性。'),
     h('p', { className: 'lead' }, '会話力・色気・負けず嫌い。眠っとる才能を診断。'),
     h('div', { className: 'meta' },
-      h('div', null, h('b', null, '1'), h('span', null, '分で完了')),
-      h('div', null, h('b', null, '5'), h('span', null, '問')),
+      h('div', null, h('b', null, '2'), h('span', null, '分で完了')),
+      h('div', null, h('b', null, '8'), h('span', null, '問')),
       h('div', null, h('b', null, '6'), h('span', null, 'タイプ'))),
     h('div', { className: 'cta' },
       h('button', { className: 'btn btn-gold', id: 'start-btn', onClick: props.onStart }, '診断を開始する', h('span', { className: 'arr', 'aria-hidden': 'true' }, '→')),
-      h('p', { className: 'note' }, '約1分。経験は不問。直感で選んでね。'))
+      h('p', { className: 'note' }, '約2分。経験は不問。直感で選んでね。'))
   );
 }
 
@@ -1107,7 +1137,7 @@ function RevealScreen(props) {
           h('p', { className: 'lead2' }, 'あなたのホスト適性は', h('span', { className: 'dots' }, h('span', null, '・'), h('span', null, '・'), h('span', null, '・'))),
           h('div', { key: 'n' + count, className: 'count3', 'aria-hidden': 'true' }, String(count)),
           h('div', { className: 'eq', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5].map(function (i) { return h('i', { key: i }); })),
-          h('p', { className: 'eyebrow' }, 'Analyzing 5 / 5'))
+          h('p', { className: 'eyebrow' }, 'Analyzing 8 / 8'))
       : h('div', { key: 'b', className: 'rtitle' },
           h('p', { className: 'eyebrow' }, 'あなたは'),
           h('div', { className: 'flash', style: { '--n': titleLines(type.key).n } }, titleLines(type.key).nodes)),
@@ -1270,7 +1300,7 @@ function ResultScreen(props) {
     sec(nx, 'Score', '6タイプの適性スコア',
       h(Radar, { pct: r.pct, main: r.main, color: type.color }),
       h('div', { className: 'bars' }, rankedBars),
-      h('p', { style: { fontSize: 12, color: 'var(--fg-mute)' } }, 'スコアは、5問の回答から算出した値です（最大100）。')),
+      h('p', { style: { fontSize: 12, color: 'var(--fg-mute)' } }, 'スコアは、8問の回答から算出した値です（最大100）。')),
     sec(nx, 'Sub Type', '2番目に相性がいいタイプ',
       h('div', { className: 'subcard', style: { '--sc': sub.rgb } },
         h('span', { className: 'st' }, 'SUB TYPE　スコア ' + r.pct[r.sub]),
@@ -1280,7 +1310,7 @@ function ResultScreen(props) {
     h('div', { className: 'actions rise', style: nx() },
       h('button', { type: 'button', className: 'btn btn-neon', id: 'share-btn', onClick: props.onShare }, '結果をシェアする'),
       h('button', { type: 'button', className: 'btn btn-ghost', id: 'retry-btn', onClick: props.onRestart }, 'もう一度診断する')),
-    h('p', { className: 'disc' }, 'この診断は、5問の回答に基づく適性の傾向を楽しむためのものです。性格や能力を断定するものではありません。'),
+    h('p', { className: 'disc' }, 'この診断は、8問の回答に基づく適性の傾向を楽しむためのものです。性格や能力を断定するものではありません。'),
     h('div', { className: 'ctadock' }, mkRecruit('recruit-dock', 'LINEで体験入店に応募する'))
   );
 }
